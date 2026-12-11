@@ -49,6 +49,9 @@ func (s *screen) menuItems(entries []command, parent string, index int) []tuivor
 	return items
 }
 func menuRoot(index int) string { return fmt.Sprintf("group-%d", index) }
+
+const menuOverflowRoot = "@overflow"
+
 func (s *screen) refreshMenuLabels() {
 	var items []tuivory.MenuItem
 	for index, group := range menuGroups {
@@ -74,12 +77,20 @@ func (s *screen) refreshMenuLabels() {
 	s.refreshMenuBarPalette()
 }
 
+func (s *screen) menuPalette() tuivory.Palette {
+	palette, err := tuivory.MenuPalette(s.componentPalette(), s.tuivoryTheme(), s.tuivoryProfile())
+	if err != nil {
+		panic(err)
+	}
+	return palette
+}
+
 func (s *screen) menuBarPalette() tuivory.Palette {
-	palette := s.componentPalette()
+	palette := s.menuPalette()
 	// Tuivory retains the last menu group for navigation and horizontal
 	// scrolling. Only an open top-level popup should show that selection.
 	if s.mainMenu == nil || !s.mainMenu.Opened() {
-		palette["selection"] = palette["header"]
+		palette["menu.selection"] = palette["menu.surface"]
 	}
 	return palette
 }
@@ -90,11 +101,17 @@ func (s *screen) refreshMenuBarPalette() {
 	}
 }
 func (s *screen) showMenu(index int) {
+	if index >= 0 && index < len(menuGroups) {
+		s.showMenuBarPopup(index, menuRoot(index))
+	}
+}
+
+func (s *screen) showMenuBarPopup(index int, root string) {
 	page, _ := s.pages.GetFrontPage()
 	if page != "main" && page != "menu" {
 		return
 	}
-	if index < 0 || index >= len(menuGroups) {
+	if root == menuOverflowRoot && (s.menuBarView == nil || !s.mainMenu.BarLayout(s.menuBarRect().Width).Next) {
 		return
 	}
 	if page == "menu" {
@@ -103,7 +120,23 @@ func (s *screen) showMenu(index int) {
 	s.menuFocus = s.app.GetFocus()
 	s.refreshMenuLabels()
 	s.menuIndex = index
-	s.openMenuModel(s.mainMenu, menuRoot(index))
+	s.menuTitle = ""
+	if root == menuOverflowRoot {
+		// Refreshing menu items clears the SDK's last overflow layout.
+		s.mainMenu.BarLayout(s.menuBarRect().Width)
+		s.menuTitle = s.tr("menu_overflow")
+	}
+	s.openMenuModel(s.mainMenu, root)
+}
+
+func (s *screen) menuBarRect() tuivory.CellRect {
+	if s.menuBarView != nil {
+		x, y, w, h := s.menuBarView.GetInnerRect()
+		if h == 1 {
+			return tuivory.CellRect{X: x, Y: y, Width: w, Height: h}
+		}
+	}
+	return tuivory.CellRect{}
 }
 func (s *screen) showContextMenu() {
 	page, _ := s.pages.GetFrontPage()
@@ -139,14 +172,13 @@ func (s *screen) openMenuModel(model *tuivory.Menu, root string) {
 	s.menuModel = model
 	model.Open(root, "panel")
 	s.refreshMenuBarPalette()
-	view, err := tuivory.NewMenuView(model, s.componentPalette(), s.asciiDisplay(), s.menuEvent)
+	view, err := tuivory.NewMenuView(model, s.menuPalette(), s.asciiDisplay(), s.menuEvent)
 	if err != nil {
 		panic(err)
 	}
-	view.SetBackgroundColor(s.colors().surface)
+	view.PopupBorder = tuivory.MenuBorderDouble
 	s.menuList = &commandMenuView{MenuView: view, model: model}
-	// The published PanelView recognizes the raw MenuView child and owns the
-	// single border, literal title clipping, opaque surface and wide-glyph repair.
+	// PanelView draws the menu frame and uses the child's menu surface.
 	card, err := tuivory.NewPanelView(view, s.componentPalette())
 	if err != nil {
 		panic(err)
@@ -158,20 +190,8 @@ func (s *screen) openMenuModel(model *tuivory.Menu, root string) {
 		cw, ch := model.ContentSize()
 		viewport := tuivory.CellRect{X: x, Y: y, Width: w, Height: h}
 		anchor := tuivory.CellRect{X: x, Y: y}
-		if s.menuIndex >= 0 {
-			barX, barY, barWidth, barHeight := x, y, w, 0
-			if s.menuBarView != nil {
-				bx, by, bw, bh := s.menuBarView.GetInnerRect()
-				if bw > 0 && bh == 1 { // Ignore a not-yet-laid-out widget's default rectangle.
-					barX, barY, barWidth, barHeight = bx, by, bw, bh
-				}
-			}
-			for _, cell := range model.BarLayout(barWidth).Cells {
-				if cell.ID == menuRoot(s.menuIndex) {
-					anchor = tuivory.CellRect{X: barX + cell.Start, Y: barY, Width: cell.Width, Height: barHeight}
-					break
-				}
-			}
+		if model == s.mainMenu {
+			anchor = model.PopupAnchor(s.menuBarRect(), anchor)
 		}
 		placement := tuivory.MenuPlacement(anchor, viewport, min(64, cw+2), ch+2)
 		title := model.Title()
@@ -182,7 +202,7 @@ func (s *screen) openMenuModel(model *tuivory.Menu, root string) {
 		card.ASCII = s.asciiDisplay()
 		card.SetTitle(title)
 		view.ASCII = s.asciiDisplay()
-		_ = view.SetPalette(s.componentPalette())
+		_ = view.SetPalette(s.menuPalette())
 		return placement.X, placement.Y, placement.Width, placement.Height
 	})
 	s.pages.AddPage("menu", rootView, true, true)
@@ -228,10 +248,17 @@ func (s *screen) closeMenu() {
 	}
 }
 func (s *screen) menuKey(event *tuivory.EventKey) *tuivory.EventKey {
+	barMenu := s.menuModel == s.mainMenu
 	switch event.Key() {
+	case tuivory.KeyRune:
+		if barMenu && event.Modifiers()&(tuivory.ModAlt|tuivory.ModCtrl) == 0 && event.Rune() == '>' &&
+			s.mainMenu.BarLayout(s.menuBarRect().Width).Next {
+			s.showMenuBarPopup(-1, menuOverflowRoot)
+			return nil
+		}
 	case tuivory.KeyF10:
 		if event.Modifiers() == 0 {
-			if s.menuIndex < 0 {
+			if !barMenu {
 				s.showMenu(menuFile)
 			} else {
 				s.closeMenu()
@@ -239,9 +266,8 @@ func (s *screen) menuKey(event *tuivory.EventKey) *tuivory.EventKey {
 			return nil
 		}
 		if event.Modifiers() == tuivory.ModShift {
-			context := s.menuIndex < 0
 			s.closeMenu()
-			if !context {
+			if barMenu {
 				s.showContextMenu()
 			}
 			return nil
@@ -252,7 +278,9 @@ func (s *screen) menuKey(event *tuivory.EventKey) *tuivory.EventKey {
 	case tuivory.KeyRight:
 		// Preserve LazyOra's adjacent top-level navigation, including grouped menus.
 		// Enter opens children; context menus never jump into the main menu bar.
-		if s.menuIndex >= 0 {
+		if s.menuModel.OverflowOpened() {
+			s.menuEvent(s.menuModel.Handle("right", "", 1))
+		} else if barMenu {
 			e := s.menuModel.HandleBar("next", "")
 			s.menuEvent(s.menuModel.Open(e.ID, s.menuModel.ReturnID()))
 		}

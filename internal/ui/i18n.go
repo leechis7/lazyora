@@ -560,6 +560,7 @@ var messages = map[string][2]string{
 	"select_all":             {"Select all SQL", "SQL 전체 선택"},
 	"browser_refresh":        {"Refresh schemas", "스키마 새로고침"},
 	"menu_file":              {"File", "파일"},
+	"menu_overflow":          {"More menus", "더 많은 메뉴"},
 	"menu_edit":              {"Edit", "편집"},
 	"menu_session":           {"Session", "세션"},
 	"menu_execute":           {"Execute", "실행"},

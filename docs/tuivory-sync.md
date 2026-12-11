@@ -4,6 +4,22 @@
 
 LazyOra는 [Tuivory](https://github.com/leechis7/tuivory)의 공통 스타일 원칙을 제품 UI에 적용합니다. Tuivory의 가이드·견본·도구 개발은 별도 저장소와 Tuivory Jira에서 관리하고, LazyOra의 적용 작업은 LORA Jira에서 관리합니다.
 
+## LORA-76 · 좁은 창의 상단 메뉴 · Tuivory Go v0.12.9
+
+[공개 Go v0.12.9](https://github.com/leechis7/tuivory/releases/tag/go/v0.12.9)의 태그와 Go 모듈 출처 커밋 `10ecae4587df2295f6ada6592a37693f40403160`, 체크섬 `h1:2m+AXV8OjexllNR80tfMrRQGX6adJrukCGLeoMFA5wc=`을 확인했습니다. [TVR-39](https://leechis7.atlassian.net/browse/TVR-39)의 공개 메뉴 배치를 사용합니다.
+
+창이 좁아지면 항목 간격을 먼저 줄입니다. 그래도 들어가지 않는 항목은 오른쪽 `>`에서 전체 이름을 볼 수 있습니다. 마우스로 `>`를 누르거나 F10으로 상단 메뉴를 연 뒤 `>` 키를 누릅니다. LazyOra는 Tuivory의 `@overflow` 요청을 기존 메뉴 열기와 포커스 복귀에 연결하고, 팝업 위치는 공개 `PopupAnchor`와 `MenuPlacement`로 계산합니다.
+
+Linux ARM64 빌드를 tmux 터미널에서 실행해 영어 120→60→40→120열, 한국어 120→70→40→120열을 확인했습니다. 간격 축소, `>`에서 숨은 도움말 열기, 전체 항목과 간격 복원이 모두 동작했습니다. 모의 화면에서는 20열과 마우스 클릭, 팝업을 닫은 뒤 포커스 복귀까지 검증했습니다.
+
+## LORA-76 · 메뉴 가독성 개선 · Tuivory Go v0.12.8
+
+[공개 Go v0.12.8](https://github.com/leechis7/tuivory/releases/tag/go/v0.12.8)의 태그와 Go 모듈 출처 커밋 `48ca7415252286b90bc513a8364d93226b2df046`, 체크섬 `h1:wxzHKnO80QdY5WjtJDuPMxOp14CwFU1mG/D0ELvmqzk=`을 확인했습니다. [TVR-7 후속 요청](https://leechis7.atlassian.net/browse/TVR-7?focusedCommentId=11241)에 기록한 개선을 적용합니다.
+
+상단 메뉴 바와 상단·중첩·문맥·소스 편집 팝업에 공개 `MenuPalette`를 연결합니다. 팝업 테두리는 `MenuBorderDouble`을 선택하며 ASCII 표시에서는 `+`, `-`, `|`를 사용합니다. Tuivory는 한글 메뉴를 `파일(F)`처럼 붙여 표시하고, 영문 메뉴명에 단축문자가 들어 있으면 해당 글자에 밑줄을 긋습니다. 메뉴 위치와 클릭 범위는 기존 공개 `BarLayout`과 `MenuPlacement`를 사용합니다.
+
+한영 메뉴 네 종류를 다크·라이트·흑백과 8·16·256·True Color에서 확인했습니다. 모의 화면 192개에 팝업 이중선이 표시됐고, 첫 표시와 테마 왕복 후 메뉴 바와 팝업 테두리를 비교한 96쌍이 일치했습니다. 실제 단말에서의 색상 확인은 남아 있습니다.
+
 ## LORA-77 · Tuivory Go v0.12.6
 
 공개 [Go v0.12.6](https://github.com/leechis7/tuivory/releases/tag/go/v0.12.6), 커밋 `e2ab5ae123fe527654a0693c05079f04398e6126`, 모듈 체크섬 `h1:aRX6SKDdEltUmzMo8UXHZdiZT1VAsH5H0jAQd8S6FrM=`을 적용했습니다. LazyOra의 객체 상세와 결과 탭은 창 크기와 관계없이 한 줄을 유지합니다. [TVR-37](https://leechis7.atlassian.net/browse/TVR-37)도 한 줄을 예제와 가이드의 기본으로 두고 3줄 테두리를 선택 사항으로 제공합니다.

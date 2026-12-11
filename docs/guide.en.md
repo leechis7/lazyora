@@ -16,6 +16,7 @@ Enter inserts a newline. Use F9 or Alt+Enter if your terminal cannot send Ctrl+E
 F1 lists controls for the current screen and selected editor keymap.
 Use Up/Down to select a contents item, Right/Enter to enter its article, and Left to return.
 F10 opens/closes the main menu. Shift+F10 or right-click opens the current panel’s context menu.
+Narrow windows use tighter menu spacing and place items that do not fit under the rightmost `>`. Click `>` or press it after opening the menu with F10. Widening the window restores the items and default spacing.
 Navigate menus with Up/Down, Home/End and PgUp/PgDn; Enter invokes/opens a child group. Disabled items are skipped. Left/Esc returns to the parent; top-level Esc restores the caller; Right opens the next top-level menu.
 v0.12.1 uses Tuivory v0.5.0 menu single borders, surface-aware text and gray/Dim disabled cues. Disabled entries cannot be focused/activated; eight-color Dim brightness is terminal-dependent.
 Source-editor Shift+F10 actions appear in a popup menu; use arrows/Enter and Esc to return. Shadow clicks cannot operate the page behind.

@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- LORA-76: Tuivory Go v0.12.8을 적용해 메뉴 배경 대비를 높이고, 괄호 단축문자를 메뉴명에 붙이고, 메뉴 팝업 이중선을 복원했습니다.
+- LORA-76: Adopt Tuivory Go v0.12.8 for stronger menu background contrast, compact mnemonic labels, and double-line menu popups.
+
+- LORA-76: Tuivory Go v0.12.9를 적용했습니다. 상단 메뉴는 좁은 창에서 간격을 줄이고, 들어가지 않는 항목은 오른쪽 `>`에서 엽니다.
+- LORA-76: Adopt Tuivory Go v0.12.9. The menu bar reduces spacing on narrow terminals and opens items that do not fit from the rightmost `>`.
+
 ## [0.20.1] - 2026-11-16
 
 - LORA-77: Tuivory Go v0.12.6을 적용했습니다. 객체 상세와 결과 탭은 한 줄로 표시하고, 공통 폼 팝업의 오른쪽 위 그림자 한 칸을 비웁니다.

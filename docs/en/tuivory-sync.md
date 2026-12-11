@@ -2,6 +2,22 @@
 
 [한국어](../tuivory-sync.md) | **English** · [UI style rules](ui-style.md)
 
+## LORA-76 · Menu bar on narrow terminals · Tuivory Go v0.12.9
+
+Verified the [published Go v0.12.9](https://github.com/leechis7/tuivory/releases/tag/go/v0.12.9) tag and Go module origin commit `10ecae4587df2295f6ada6592a37693f40403160`, with checksum `h1:2m+AXV8OjexllNR80tfMrRQGX6adJrukCGLeoMFA5wc=`. This uses the published menu layout from [TVR-39](https://leechis7.atlassian.net/browse/TVR-39).
+
+The menu bar reduces spacing as the terminal narrows. Items that still do not fit are available with their full labels under the rightmost `>`. Click it or press `>` after opening the top menu with F10. LazyOra routes Tuivory's `@overflow` request through its existing menu-opening and focus restoration flow, and uses the public `PopupAnchor` and `MenuPlacement` APIs.
+
+Ran the Linux ARM64 build in tmux through 120→60→40→120 columns in English and 120→70→40→120 in Korean. Spacing tightened, Help opened from `>`, and all items and default spacing returned after widening. Simulated screen tests also covered 20 columns, mouse clicks, and focus restoration after closing the popup.
+
+## LORA-76 · Menu readability · Tuivory Go v0.12.8
+
+Verified the [published Go v0.12.8](https://github.com/leechis7/tuivory/releases/tag/go/v0.12.8) tag and Go module origin commit `48ca7415252286b90bc513a8364d93226b2df046`, with checksum `h1:wxzHKnO80QdY5WjtJDuPMxOp14CwFU1mG/D0ELvmqzk=`. This integrates the changes tracked in the [TVR-7 follow-up request](https://leechis7.atlassian.net/browse/TVR-7?focusedCommentId=11241).
+
+The menu bar and top-level, nested, context, and source editor popups use the public `MenuPalette`. Popups select `MenuBorderDouble`, with `+`, `-`, and `|` in ASCII mode. Tuivory joins Korean labels and mnemonics as in `파일(F)` and underlines matching mnemonic letters in English labels. Menu placement and hit areas use the existing public `BarLayout` and `MenuPlacement` APIs.
+
+Verified four menu types in Korean and English across dark, light, and monochrome themes and 8-, 16-, 256-, and true-color profiles. All 192 simulated frames showed double-line popup borders, and menu bars and popup frames matched across 96 pairs before and after theme round trips. Color appearance on a physical terminal remains to be checked.
+
 ## LORA-77 · Tuivory Go v0.12.6
 
 Uses published [Go v0.12.6](https://github.com/leechis7/tuivory/releases/tag/go/v0.12.6), commit `e2ab5ae123fe527654a0693c05079f04398e6126`, module checksum `h1:aRX6SKDdEltUmzMo8UXHZdiZT1VAsH5H0jAQd8S6FrM=`. LazyOra keeps object details and result tabs on one row regardless of window height. [TVR-37](https://leechis7.atlassian.net/browse/TVR-37) makes one row the default in the guide and demos and provides the three-row frame as an option.

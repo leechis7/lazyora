@@ -461,6 +461,10 @@ func (s *screen) menuBar() *tuivory.Flex {
 		if e.Kind != "open_request" {
 			return
 		}
+		if e.ID == menuOverflowRoot {
+			s.showMenuBarPopup(-1, e.ID)
+			return
+		}
 		for i := range menuGroups {
 			if e.ID == menuRoot(i) {
 				s.showMenu(i)

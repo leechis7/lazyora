@@ -287,7 +287,7 @@ func (s *screen) showSourceEdit() {
 		panic(err)
 	}
 	model.Open("", "source-editor")
-	view, err := tuivory.NewMenuView(model, s.componentPalette(), s.asciiDisplay(), func(event tuivory.MenuEvent) {
+	view, err := tuivory.NewMenuView(model, s.menuPalette(), s.asciiDisplay(), func(event tuivory.MenuEvent) {
 		if event.Kind == "close" {
 			s.closeSourceEdit()
 			return
@@ -301,6 +301,7 @@ func (s *screen) showSourceEdit() {
 	if err != nil {
 		panic(err)
 	}
+	view.PopupBorder = tuivory.MenuBorderDouble
 	s.sourceActions = &commandMenuView{MenuView: view, model: model}
 	panel, err := tuivory.NewPanelView(view, s.componentPalette())
 	if err != nil {

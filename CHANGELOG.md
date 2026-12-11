@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-11
+
+- LORA-76: Tuivory Go v0.12.9의 메뉴 색상으로 배경 대비를 높이고, 괄호 단축문자를 메뉴명에 붙이고, 메뉴 팝업 이중선을 복원했습니다.
+- LORA-76: Use Tuivory Go v0.12.9 for stronger menu background contrast, compact mnemonic labels, and double-line menu popups.
+
+- LORA-76: 상단 메뉴는 좁은 창에서 간격을 줄이고, 들어가지 않는 항목은 오른쪽 `>`에서 엽니다.
+- LORA-76: The menu bar reduces spacing on narrow terminals and opens items that do not fit from the rightmost `>`.
+
 ## [0.20.1] - 2026-11-16
 
 - LORA-77: Tuivory Go v0.12.6을 적용했습니다. 객체 상세와 결과 탭은 한 줄로 표시하고, 공통 폼 팝업의 오른쪽 위 그림자 한 칸을 비웁니다.
@@ -460,7 +468,8 @@ v0.0.1의 F2 접속은 Alt+L, F4 실행은 F9, F5 커밋은 Alt+C, F6 롤백은 
 - 이 릴리스 시점에는 실제 CentOS 7.4, 구형 Oracle 및 SID 접속 검증이 완료되지 않았습니다. 이후 호환성 수정은 `Unreleased`에 기록합니다.
 - 한 번에 SQL 한 문장 또는 BEGIN/DECLARE 블록 하나를 실행합니다. 여러 문장 일괄 실행, SQL*Plus 스크립트, 바인드 입력, DBMS_OUTPUT 출력은 지원하지 않습니다.
 
-[Unreleased]: https://github.com/leechis7/lazyora/compare/v0.20.1...dev
+[Unreleased]: https://github.com/leechis7/lazyora/compare/v0.21.0...dev
+[0.21.0]: https://github.com/leechis7/lazyora/compare/v0.20.1...v0.21.0
 [0.20.1]: https://github.com/leechis7/lazyora/compare/v0.20.0...v0.20.1
 [0.20.0]: https://github.com/leechis7/lazyora/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/leechis7/lazyora/compare/v0.18.0...v0.19.0

@@ -37,7 +37,7 @@ func (s *screen) applyTheme(previous string) {
 			w.ASCII = s.asciiDisplay()
 			return
 		case *tuivory.MenuView:
-			_ = w.SetPalette(s.componentPalette())
+			_ = w.SetPalette(s.menuPalette())
 			w.ASCII = s.asciiDisplay()
 			return
 		case *tuivory.PanelView:
@@ -46,10 +46,14 @@ func (s *screen) applyTheme(previous string) {
 			visit(w.Child)
 			return
 		case *commandMenuView:
-			_ = w.SetPalette(s.componentPalette())
+			visit(w.MenuView)
 			return
 		case *tuivory.RowsView:
-			_ = w.SetPalette(s.componentPalette())
+			if w == s.menuBarView {
+				_ = w.SetPalette(s.menuBarPalette())
+			} else {
+				_ = w.SetPalette(s.componentPalette())
+			}
 			return
 		case *tuivory.Pages:
 			box = w.Box

@@ -33,9 +33,16 @@ func TestMenuOnlyPaintsItsPopupArea(t *testing.T) {
 						root.SetRect(0, 0, width, height)
 						root.Draw(terminal)
 						mx, my, _, _ := s.menuCard.GetRect()
-						corner, _, _, _ := terminal.GetContent(mx, my)
-						if corner != '┌' {
-							t.Fatalf("menu lost single border: %q", corner)
+						corner, _, borderStyle, _ := terminal.GetContent(mx, my)
+						wantCorner := '╔'
+						if s.asciiDisplay() {
+							wantCorner = '+'
+						}
+						if corner != wantCorner {
+							t.Fatalf("menu border = %q, want %q", corner, wantCorner)
+						}
+						if _, bg, _ := borderStyle.Decompose(); bg != s.menuPalette()["menu.surface"].BG {
+							t.Fatal("menu border does not use the shared menu background")
 						}
 						for y := 0; y < height; y++ {
 							for x := 0; x < width; x++ {
@@ -47,9 +54,6 @@ func TestMenuOnlyPaintsItsPopupArea(t *testing.T) {
 									t.Fatalf("menu %d at %v erased background at %d,%d", index, size, x, y)
 								}
 							}
-						}
-						if s.menuList.GetBackgroundColor() != s.colors().surface {
-							t.Fatal("menu lost its themed surface")
 						}
 					}
 					s.closeMenu()
@@ -368,6 +372,31 @@ func TestMouseMenuUsesTheFocusedResultPanel(t *testing.T) {
 	}
 }
 
+func TestMenuBarMnemonicPresentation(t *testing.T) {
+	for _, lang := range []string{"ko", "en"} {
+		t.Run(lang, func(t *testing.T) {
+			s, terminal := inlineEntryScreen(t, 16, lang)
+			s.menuLayout.SetRect(0, 0, 120, 1)
+			s.menuLayout.Draw(terminal)
+			start := s.mainMenu.BarLayout(120).Cells[0].Start
+			if lang == "ko" {
+				for x, want := range map[int]rune{1: '파', 3: '일', 5: '(', 6: 'F', 7: ')'} {
+					if got, _, _, _ := terminal.GetContent(start+x, 0); got != want {
+						t.Fatalf("menu cell %d = %q, want %q", x, got, want)
+					}
+				}
+				return
+			}
+			first, _, style, _ := terminal.GetContent(start+1, 0)
+			_, _, attrs := style.Decompose()
+			next, _, _, _ := terminal.GetContent(start+5, 0)
+			if first != 'F' || attrs&tuivory.AttrUnderline == 0 || next != ' ' {
+				t.Fatalf("expected File with an underlined F and no suffix, got %q and %q", first, next)
+			}
+		})
+	}
+}
+
 func TestMenuBarHighlightClearsWhenPopupCloses(t *testing.T) {
 	for _, method := range []string{"Escape", "F10", "outside click", "command"} {
 		t.Run(method, func(t *testing.T) {
@@ -377,13 +406,13 @@ func TestMenuBarHighlightClearsWhenPopupCloses(t *testing.T) {
 			assertBar := func(wantOpen bool) {
 				t.Helper()
 				bar.Draw(terminal)
-				palette := s.componentPalette()
+				palette := s.menuPalette()
 				checked := false
 				for _, cell := range s.mainMenu.BarLayout(120).Cells {
 					_, _, style, _ := terminal.GetContent(cell.Start+1, 0)
-					want := palette["header"]
+					want := palette["menu.surface"]
 					if wantOpen && cell.ID == menuRoot(menuEdit) {
-						want = palette["selection"]
+						want = palette["menu.selection"]
 						checked = true
 					}
 					fg, bg, _ := style.Decompose()

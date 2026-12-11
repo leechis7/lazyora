@@ -31,12 +31,12 @@ func TestTuivory040DisabledMenuAndSurfaceText(t *testing.T) {
 						continue
 					}
 					found = true
-					if line.Role != "disabled" || strings.HasPrefix(strings.TrimSpace(line.Spans[0].Text), "-") {
+					if line.Role != "menu.disabled" || strings.HasPrefix(strings.TrimSpace(line.Spans[0].Text), "-") {
 						t.Fatal("ordinary disabled prefix retained")
 					}
 					_, _, style, _ := terminal.GetContent(x, y+at)
 					fg, bg, attrs := style.Decompose()
-					normal := s.componentPalette()["body"].FG
+					normal := s.menuPalette()["menu.surface"].FG
 					if fg == bg || fg == normal && attrs&tuivory.AttrDim == 0 {
 						t.Fatal("disabled control has no visible gray/Dim cue")
 					}
